@@ -21,6 +21,8 @@ HaarSplitFormer is a PyTorch model that restores fine detail while keeping the l
 
 ![A shared encoder feeds two decoders. The inverse Haar transform combines the LL band from frozen decoder A with LH, HL and HH from trainable decoder B.](architecture.png)
 
+**HaarSplitFormer overview.** The encoder supplies both decoders with the same features. Green marks the low-frequency band from the frozen decoder. Orange marks the detail bands from the trainable decoder. The lower panels show the attention unit and a worked example of block reconstruction.
+
 For each channel in a 2 × 2 block, we keep the low-frequency coefficient from **A** and the three detail coefficients from **B**. In pixel space, this gives
 
 ```text
@@ -28,6 +30,35 @@ output = mean(A) + B - mean(B)
 ```
 
 Subtracting the block mean from B makes its contribution sum to zero. This lets B change the contrast across an edge without shifting the block average before clipping. During detail fine-tuning, we freeze the encoder and A and update **265,405 of 1,871,106 parameters**. See [model.py](model.py) for the Haar transform and [test_model.py](test_model.py) for the reconstruction and gradient checks.
+
+<details>
+<summary>Illumination estimation and multiscale guidance</summary>
+
+![The gain map modulates the input. Two strided convolutions build a three-level illumination pyramid.](illumination.png)
+
+The estimator concatenates RGB with its channel mean. A pointwise convolution and a grouped convolution produce the features used to predict the gain map. The three illumination scales have 40, 80 and 160 channels.
+
+</details>
+
+<details>
+<summary>Two-stage decoding and RGB reconstruction</summary>
+
+![Two decoding stages receive skip features and illumination features at matching scales.](decoder.png)
+
+Each stage upsamples its input and combines it with the corresponding encoder features. Only the full-resolution stage feeds the RGB residual head. The example shows the detail decoder.
+
+</details>
+
+<details>
+<summary>Haar band selection with a numerical example</summary>
+
+![A 2 × 2 block uses LL from A and LH, HL and HH from B to preserve a mean of 100.](haar.png)
+
+For one channel, the selected coefficients in LL, LH, HL, HH order are (200, 8, 48, −8). The inverse transform yields (68, 124, 84, 124) in row-major order. Their mean is 100. These values illustrate the transform. See [model.py](model.py) for the basis and coefficient order.
+
+</details>
+
+The feature visualizations use `low00714.png` and the seed-100 model at step 2,000. The gain map shows the channel mean. Feature and residual maps show the root mean square across channels. Detail maps show mean absolute coefficients across channels. Each heatmap uses its own display range.
 
 ## Results
 
@@ -168,6 +199,8 @@ python verify.py runs/LIME.csv --set LIME
 LPIPS uses AlexNet and DISTS runs at native resolution. NIQE uses 8-bit luminance and BRISQUE uses 8-bit RGB. The evaluator checks the NIQE files before use. LPIPS, DISTS and BRISQUE may download model files on the first run.
 
 ## Acknowledgments and license
+
+ChatGPT (OpenAI) assisted with English editing, figure layout code and reproducibility scripts. The activation maps were computed from the model outputs and intermediate tensors.
 
 [retinexformer.py](retinexformer.py) adapts the [Retinexformer backbone](https://github.com/caiyuanhao1998/Retinexformer/blob/1e9a0efce4b306b6701b824768370ff26066c32a/basicsr/models/archs/RetinexFormer_arch.py) by Yuanhao Cai et al. Please cite *Retinexformer: One-stage Retinex-based Transformer for Low-light Image Enhancement* (ICCV 2023) when using the backbone.
 
