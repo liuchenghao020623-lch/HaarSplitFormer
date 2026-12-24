@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+base/
+datasets/
+runs/
+*.pth
+*.pt
+*.npy
+*.log
+.env
+*.pem
+*.key
+.DS_Store

@@ -1,0 +1,4 @@
+-r requirements.txt
+lpips==0.1.4
+torchmetrics==1.9.0
+piq==0.8.0
