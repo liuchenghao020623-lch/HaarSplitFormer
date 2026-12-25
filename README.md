@@ -58,7 +58,7 @@ For one channel, the selected coefficients in LL, LH, HL, HH order are (200, 8, 
 
 </details>
 
-The feature visualizations use `low00714.png` and the seed-100 model at step 2,000. The gain map shows the channel mean. Feature and residual maps show the root mean square across channels. Detail maps show mean absolute coefficients across channels. Each heatmap uses its own display range.
+We computed the maps from intermediate tensors and model outputs for `low00714.png` using the seed-100 checkpoint at step 2,000. The gain map shows the channel mean. Feature and residual maps show the root mean square across channels. Detail maps show mean absolute coefficients across channels. Each heatmap uses its own display range.
 
 ## Results
 
@@ -199,8 +199,6 @@ python verify.py runs/LIME.csv --set LIME
 LPIPS uses AlexNet and DISTS runs at native resolution. NIQE uses 8-bit luminance and BRISQUE uses 8-bit RGB. The evaluator checks the NIQE files before use. LPIPS, DISTS and BRISQUE may download model files on the first run.
 
 ## Acknowledgments and license
-
-ChatGPT (OpenAI) assisted with English editing, figure layout code and reproducibility scripts. The activation maps were computed from the model outputs and intermediate tensors.
 
 [retinexformer.py](retinexformer.py) adapts the [Retinexformer backbone](https://github.com/caiyuanhao1998/Retinexformer/blob/1e9a0efce4b306b6701b824768370ff26066c32a/basicsr/models/archs/RetinexFormer_arch.py) by Yuanhao Cai et al. Please cite *Retinexformer: One-stage Retinex-based Transformer for Low-light Image Enhancement* (ICCV 2023) when using the backbone.
 
